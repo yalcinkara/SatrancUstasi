@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap - Satranç Ustası</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Orbitron:wght@400;700&display=swap"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Orbitron:wght@400;700&display=swap"></noscript>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <script src="{{ url_for('static', filename='js/vendor/lucide.min.js') }}"></script>
+</head>
+
+<body>
+    <a href="{{ url_for('index') }}" class="back-btn"
+        style="border: none; background: none; backdrop-filter: none; padding: 0;">
+        <div class="logo" style="font-size: 1.5rem; margin-bottom: 0;">
+            <span class="white">Satranç</span><span class="gold">Ustası</span>
+        </div>
+    </a>
+
+    <img src="{{ url_for('static', filename='images/pieces/wq.png') }}" class="decor-piece"
+        style="top: 10%; right: 10%; width: 250px;">
+    <img src="{{ url_for('static', filename='images/pieces/wk.png') }}" class="decor-piece"
+        style="bottom: 10%; left: 5%; width: 300px; animation-delay: -2s;">
+    <img src="{{ url_for('static', filename='images/pieces/wn.png') }}" class="decor-piece"
+        style="top: 20%; left: 15%; width: 150px; animation-delay: -4s;">
+    <img src="{{ url_for('static', filename='images/pieces/wr.png') }}" class="decor-piece"
+        style="bottom: 20%; right: 8%; width: 180px; animation-delay: -6s;">
+
+    <div class="auth-card">
+        <h1 class="logo">
+            <span class="white">Satranç</span><span class="gold">Ustası</span>
+        </h1>
+        <p class="subtitle">Hamleni yapmaya hazır mısın?</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash-messages {{ 'flash-error' if category == 'error' else 'flash-success' }}">
+            <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle' }}"
+                style="width:20px; height:20px;"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Kullanıcı Adı</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user" style="width:20px; height:20px;"></i>
+                    <input type="text" name="username" required placeholder="Kullanıcı adınız...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Şifre</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock" style="width:20px; height:20px;"></i>
+                    <input type="password" name="password" id="password-field" required placeholder="********">
+                    <div class="password-toggle" onclick="togglePassword()">
+                        <i data-lucide="eye" id="eye-icon" style="width:20px; height:20px;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group"
+                style="display: flex; align-items: center; gap: 0.8rem; cursor: pointer; user-select: none;">
+                <input type="checkbox" name="remember" id="remember"
+                    style="width: 18px; height: 18px; accent-color: var(--primary-color); cursor: pointer;">
+                <label for="remember"
+                    style="margin-bottom: 0; color: #94a3b8; font-size: 0.9rem; text-transform: none; letter-spacing: normal; cursor: pointer;">Beni
+                    Hatırla</label>
+            </div>
+
+            <button type="submit" class="btn-auth">
+                GİRİŞ YAP
+                <i data-lucide="log-in" style="width:22px; height:22px;"></i>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Hesabın yok mu? <a href="{{ url_for('register') }}">Hemen Kayıt Ol</a>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function togglePassword() {
+            const field = document.getElementById('password-field');
+            const icon = document.getElementById('eye-icon');
+
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                field.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+
+</html>

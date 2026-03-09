@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - Satranç Ustası</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Orbitron:wght@400;700&display=swap"
+        onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Orbitron:wght@400;700&display=swap">
+    </noscript>
+    <style>
+        .admin-container {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .user-table th {
+            color: var(--primary-color);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-admin {
+            background: #7c2d12;
+            color: #fff;
+        }
+
+        .badge-user {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: opacity 0.3s;
+        }
+
+        .btn-delete:hover {
+            opacity: 0.8;
+        }
+
+        .inline-form {
+            display: inline;
+        }
+
+        .btn-ban {
+            font-size: 0.6rem;
+            padding: 2px 4px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .btn-perm {
+            background: #ef4444;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+    </div>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1 class="logo">Yönetim<span class="highlight">Paneli</span></h1>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Siteye Dön</a>
+        </div>
+
+        <div class="glass-panel" style="padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>Kayıtlı Kullanıcılar</h3>
+                <span class="badge badge-user" style="background: var(--primary-color); color: #000;">
+                    Toplam: {{ users|length }} Kullanıcı
+                </span>
+            </div>
+
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>Rol</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>
+                            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 5px;">
+                                <span class="badge badge-{{ user.role }}">
+                                    {{ user.role | upper }}
+                                </span>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Lv. {{ user.level }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if user.id == current_user.id %}
+                            <span style="color: var(--primary-color); font-weight: bold; font-size: 0.8rem;">💀
+                                Ben</span>
+                            {% elif user.username == 'Admin' %}
+                            <span style="color: var(--text-muted); font-size: 0.8rem;">💀 Ana Yönetici</span>
+                            {% else %}
+                            <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                                <!-- Unvan (Rol) Güncelleme - Premium Görünüm -->
+                                <form method="POST" action="{{ url_for('update_user_level', user_id=user.id) }}"
+                                    style="display: flex; gap: 8px; align-items: center; background: rgba(255,191,36,0.05); padding: 8px; border-radius: 12px; border: 1px solid rgba(255,191,36,0.1);">
+                                    <select name="level" class="select-input"
+                                        style="height: 32px; font-size: 0.8rem; padding: 0 10px; border-radius: 6px; flex: 1; border-color: rgba(255,191,36,0.2);">
+                                        <option value="1" {% if user.level>= 1 and user.level < 8 %}selected{% endif %}>
+                                                🛡️ Gezgin</option>
+                                        <option value="8" {% if user.level>= 8 and user.level < 15 %}selected{% endif
+                                                %}>⚔️ Çırak</option>
+                                        <option value="15" {% if user.level>= 15 and user.level < 22 %}selected{% endif
+                                                %}>🛡️ Kalfa</option>
+                                        <option value="22" {% if user.level>= 22 and user.level < 29 %}selected{% endif
+                                                %}>🏅 Usta</option>
+                                        <option value="29" {% if user.level>= 29 and user.level < 36 %}selected{% endif
+                                                %}>🏆 Büyük Usta</option>
+                                        <option value="36" {% if user.level>= 36 and user.level < 43 %}selected{% endif
+                                                %}>🌎 Dünya Şampiyonu</option>
+                                        <option value="43" {% if user.level>= 43 and user.level < 50 %}selected{% endif
+                                                %}>✨ Ölümsüz</option>
+                                        <option value="50" {% if user.level>= 50 %}selected{% endif %}>👑 Tahtanın
+                                            Efendisi</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary"
+                                        style="padding: 5px 12px; font-size: 0.75rem; border-radius: 6px; box-shadow: 0 0 10px rgba(251, 191, 36, 0.2);">
+                                        Set
+                                    </button>
+                                </form>
+
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <form method="POST"
+                                        action="{{ url_for('change_role', user_id=user.id, new_role='admin') }}"
+                                        class="inline-form">
+                                        <button type="submit" class="btn badge-admin"
+                                            style="padding: 0.4rem; font-size: 0.7rem;">Yönetici Yap</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}"
+                                        class="inline-form"
+                                        onsubmit="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?')">
+                                        <button type="submit" class="btn-delete">Sil</button>
+                                    </form>
+                                </div>
+                                <div style="display: flex; gap: 0.3rem; flex-wrap: wrap;">
+                                    {% if user.ban_until and user.ban_until > now %}
+                                    <form method="POST"
+                                        action="{{ url_for('ban_user', user_id=user.id, duration='unban') }}"
+                                        class="inline-form">
+                                        <button type="submit" class="btn"
+                                            style="background: #10b981; color: #fff; font-size: 0.65rem; padding: 0.3rem 0.5rem; border: none; cursor: pointer; border-radius: 4px;">Ban
+                                            Kaldır</button>
+                                    </form>
+                                    <span style="color: #ef4444; font-size: 0.65rem; font-weight: bold;">[BANLI]</span>
+                                    {% else %}
+                                    <span
+                                        style="color: var(--text-muted); font-size: 0.65rem; width: 100%;">Banla:</span>
+                                    {% for dur, label in [('30m', '30dk'), ('1h', '1sa'), ('1d', '1g'), ('1w', '1hf'),
+                                    ('1m', '1ay'), ('perm', 'Sonsuz')] %}
+                                    <form method="POST"
+                                        action="{{ url_for('ban_user', user_id=user.id, duration=dur) }}"
+                                        class="inline-form">
+                                        <button type="submit"
+                                            class="btn btn-ban {{ 'btn-perm' if dur == 'perm' else 'btn-secondary' }}">{{
+                                            label }}</button>
+                                    </form>
+                                    {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

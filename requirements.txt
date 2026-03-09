@@ -1,0 +1,8 @@
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-SocketIO==5.3.6
+Flask-Login==0.6.3
+Flask-Bcrypt==1.0.1
+gevent==23.9.1
+gevent-websocket==0.10.1
+python-dotenv==1.0.0
